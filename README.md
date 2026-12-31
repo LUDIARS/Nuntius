@@ -28,7 +28,6 @@ LUDIARS 統合通知・メッセージング基盤 (SQS / SNS 的) — **バッ�
 - **Docker / Docker Compose**
 - **Cernere** が起動済で、Nuntius 用のプロジェクトが登録済であること
   (`client_id` / `client_secret` を発行済)
-- **Infisical** アカウント (`@ludiars/cernere-env-cli` で環境変数を管理)
 - 共有インフラ (`../infra`) の PostgreSQL + Redis (スタンドアロン起動も可)
 
 ### 1. クローン & 依存インストール
@@ -54,20 +53,13 @@ bind するために使用する (詳細は「admin UI と projectKey」を参�
 
 ### 3. 環境変数の初期化
 
-`@ludiars/cernere-env-cli` + Infisical で管理する。
+`.env.example` を `.env` にコピーする (`.env` はコミットしない)。`npm run dev` と `docker compose` がこのファイルを読む。
 
 ```bash
-# 初回: Infisical 認証
-npm run env:setup
-
-# env-cli.config.ts のデフォルト値を Infisical に登録 (未存在のみ)
-npm run env:initialize
-
-# 接続テスト
-npm run env:test
+cp .env.example .env
 ```
 
-Infisical ダッシュボードで以下の値を編集する:
+`.env` の以下の値を編集する:
 
 | キー | 用途 |
 |------|------|
@@ -197,7 +189,7 @@ GitHub Actions とローカル pre-push hook が同じスクリプトを呼ぶ�
 | ORM | Drizzle ORM (PostgreSQL) |
 | キュー | BullMQ (Redis) |
 | 認証 | Cernere (`@ludiars/cernere-id-cache`) |
-| 環境変数 | `@ludiars/cernere-env-cli` + Infisical |
+| 環境変数 | `.env` (ひな形は `.env.example`) |
 
 ## API 概要
 
