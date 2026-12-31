@@ -84,7 +84,7 @@ admin ロールのユーザーは **`NUNTIUS_ADMIN_PROJECT_KEY` 環境変数の�
 
 ## 環境変数
 
-`@ludiars/cernere-env-cli` + Infisical で管理。
+`.env` で渡す (ひな形は `.env.example`)。
 
 | 変数 | 用途 |
 |------|------|
