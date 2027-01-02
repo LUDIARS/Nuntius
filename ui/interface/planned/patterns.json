@@ -1,0 +1,81 @@
+{
+  "patterns.set-mail": {
+    "level": "write",
+    "about": "メールの差出人と返信先を決める",
+    "input": { "id": "text", "from?": "text", "replyTo?": "text" },
+    "output": { "id": "text" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required", "Template not found"],
+    "route": "PUT /api/templates/:id/mail",
+    "why": "今の口は、送る先の設定を丸ごと置き換える。欄の 2 つだけを直す形が無い。"
+  },
+  "patterns.set-variable": {
+    "level": "write",
+    "about": "差し替える所の説明を足すか直す",
+    "input": { "id": "text", "name": "text", "label?": "text", "example?": "text", "required?": "flag" },
+    "output": { "id": "text" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required", "Template not found"],
+    "route": "PUT /api/templates/:id/variables/:name",
+    "why": "今の口は、全部の並びを 1 度に受ける。1 つだけを直す形が無い。"
+  },
+  "patterns.remove-variable": {
+    "level": "write",
+    "about": "差し替える所の説明を消す。文は変わらない",
+    "input": { "id": "text", "name": "text" },
+    "output": { "id": "text" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required", "Template not found"],
+    "route": "DELETE /api/templates/:id/variables/:name",
+    "why": "同上。"
+  },
+  "patterns.blanks": {
+    "level": "read",
+    "about": "文の中にある、差し替える所の名前",
+    "input": { "id": "text" },
+    "output": { "names": ["text"], "unexplained": ["text"] },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required", "Template not found"],
+    "route": "GET /api/templates/:id/blanks",
+    "why": "今は画面の側が、件名と本文から拾っている。unexplained は、文にあるのに説明が無い名前。"
+  },
+  "patterns.mentions": {
+    "level": "read",
+    "about": "このひな形で使える、呼びかける相手",
+    "input": { "id": "text" },
+    "output": { "items": [{ "key": "text", "label": "text", "type": "=role|member|channel" }], "warnings": ["text"] },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required", "Template not found"],
+    "route": "GET /api/templates/:id/mentions",
+    "why": "今は画面の側が、全員と、つながっている人への呼びかけを自分で足し、Discord の分 (`POST /api/discord/mentions`) とつないでいる。1 つにして返す口が要る。Discord のほかは空で返す。warnings は、読めなかった物を日本語の文で返す。"
+  },
+  "patterns.add-mention": {
+    "level": "write",
+    "about": "本文の終わりに、呼びかけを足す",
+    "input": { "id": "text", "key": "text" },
+    "output": { "id": "text" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required", "Template not found"],
+    "route": "POST /api/templates/:id/mentions",
+    "why": "今は画面の側が、本文と、相手の番号の対応の両方を書き換えている。"
+  },
+  "patterns.preview": {
+    "level": "write",
+    "about": "値を入れた文を見る。送らない",
+    "input": { "id": "text", "values?": "text" },
+    "output": { "subject": "text?", "body": "text" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required", "Template not found"],
+    "route": "POST /api/templates/:id/render",
+    "why": "口はあるが、値を名前の決まらない組で受ける。1 行に 1 つ「名前=値」と書いた文を受ける形が要る。"
+  },
+  "patterns.test-send": {
+    "level": "human",
+    "about": "値を入れて、本物の送り先へ 1 通送る",
+    "input": { "id": "text", "values?": "text" },
+    "output": { "success": "flag", "error?": "text", "httpStatus?": "integer", "rendered": { "subject": "text?", "body": "text" } },
+    "errors": [
+      "Missing credentials",
+      "Invalid or expired session",
+      "Internal server error",
+      "Project token required",
+      "Template not found",
+      "Pattern has no specific channel; cannot test-send"
+    ],
+    "route": "POST /api/templates/:id/test-send",
+    "why": "口はあるが、値を名前の決まらない組で受ける。1 行に 1 つ「名前=値」と書いた文を受ける形が要る。"
+  }
+}

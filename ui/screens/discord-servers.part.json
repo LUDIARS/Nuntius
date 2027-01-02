@@ -1,0 +1,20 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "discord-servers",
+  "title": "BOT が入っているサーバの一覧",
+  "props": { "credential": { "type": "text" }, "choose": { "type": "flag", "default": false } },
+  "emits": { "pick": ["server", "title"] },
+  "reads": { "found": { "op": "discord.servers", "input": { "channel": "discord_bot", "credentialName": "{$props.credential}" } } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.found.guilds",
+      "key": "id",
+      "empty": "サーバが見つかりません。鍵が合っているか、BOT をサーバに招いたかを確かめてください。",
+      "title": "{name}",
+      "lines": [{ "value": "{id}", "tone": "soft" }],
+      "body": [{ "type": "link", "when": { "path": "$props.choose", "is": true }, "label": "このサーバにする", "emit": { "event": "pick", "with": { "server": "{id}", "title": "{name}" } } }]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "pattern-test",
+  "title": "値を入れて、見るか試しに送る所",
+  "own": true,
+  "props": { "id": { "type": "text" } },
+  "reads": { "one": { "op": "patterns.get", "input": { "id": "{$props.id}" } }, "blanks": { "op": "patterns.blanks", "input": { "id": "{$props.id}" } } },
+  "words": {
+    "channel": {
+      "all": "まだ決めていない",
+      "slack": "Slack",
+      "discord": "Discord (Webhook)",
+      "discord_bot": "Discord (BOT)",
+      "line": "LINE",
+      "webhook": "Webhook",
+      "email": "メール",
+      "sms": "SMS",
+      "alexa": "Alexa",
+      "voice": "電話の音声",
+      "web": "サービスの中のお知らせ",
+      "webpush": "ブラウザの通知"
+    }
+  },
+  "body": [
+    {
+      "type": "section",
+      "title": "試す",
+      "body": [
+        { "type": "text", "when": { "path": "$reads.blanks.names", "empty": false }, "value": "入れられる名前: {$reads.blanks.names|join}", "tone": "soft" },
+        { "type": "text", "when": { "path": "$reads.blanks.names", "empty": true }, "value": "差し替える所は無いので、値は要りません。", "tone": "soft" },
+        {
+          "type": "form",
+          "title": "送らずに見る",
+          "fields": [{ "name": "values", "label": "入れる値", "input": "textarea", "when": { "path": "$reads.blanks.names", "empty": false }, "hint": "1 行に 1 つ、「名前=値」と書きます。" }],
+          "submit": {
+            "label": "できあがりを見る",
+            "op": "patterns.preview",
+            "input": { "id": "{$props.id}" },
+            "done": "この文になります。",
+            "show": [
+              { "type": "text", "when": { "path": "$result.subject", "empty": false }, "value": "件名: {$result.subject}", "tone": "plain" },
+              { "type": "text", "value": "{$result.body}" }
+            ]
+          }
+        },
+        {
+          "type": "form",
+          "when": { "path": "$reads.one.channel", "not": "all" },
+          "title": "本物の送り先へ送る",
+          "fields": [{ "name": "values", "label": "入れる値", "input": "textarea", "when": { "path": "$reads.blanks.names", "empty": false }, "hint": "1 行に 1 つ、「名前=値」と書きます。" }],
+          "submit": {
+            "label": "試しに送る",
+            "op": "patterns.test-send",
+            "input": { "id": "{$props.id}" },
+            "confirm": "「{$reads.one.name}」を、{$reads.one.channel|words:channel} の本物の送り先へ 1 通送ります。そこにいる人に届き、取り消せません。",
+            "done": [{ "when": { "path": "$result.success", "is": true }, "value": "送りました。" }, "送れませんでした。"],
+            "show": [
+              {
+                "type": "text",
+                "when": { "path": "$result.success", "is": false },
+                "value": "断られた訳: {$result.error|or:分かりません} (返事の番号 {$result.httpStatus|or:なし})",
+                "tone": "bad"
+              },
+              { "type": "text", "when": { "path": "$result.rendered.subject", "empty": false }, "value": "件名: {$result.rendered.subject}", "tone": "plain" },
+              { "type": "text", "value": "{$result.rendered.body}" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

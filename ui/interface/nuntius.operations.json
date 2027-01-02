@@ -1,0 +1,79 @@
+{
+ "format": "ludiars-ui/1",
+ "kind": "operations",
+ "name": "nuntius",
+ "contract": "nt-front/1",
+ "operations": {
+  "credentials.list": {"level":"read","about":"送り先のサービスの鍵の一覧。鍵の値は入らない","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "credentials.remove": {
+   "level": "human",
+   "about": "鍵を消す",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"channel":{"type":"string","enum":["slack","discord","discord_bot","line","webhook","email","sms","alexa","voice","web","webpush"]},"name":{"type":"string"}},
+    "required": ["channel","name"]
+   }
+  },
+  "discord.channels": {
+   "level": "read",
+   "about": "サーバの、文字を送れるチャンネル",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"channel":{"type":"string","enum":["discord_bot"]},"credentialName":{"type":"string"},"serverId":{"type":"string"}},
+    "required": ["channel","credentialName","serverId"]
+   }
+  },
+  "discord.servers": {
+   "level": "read",
+   "about": "BOT が入っている Discord のサーバ",
+   "input": {"type":"object","additionalProperties":false,"properties":{"channel":{"type":"string","enum":["discord_bot"]},"credentialName":{"type":"string"}},"required":["channel","credentialName"]}
+  },
+  "me.get": {"level":"read","about":"ログインしている人","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "patterns.create": {
+   "level": "write",
+   "about": "ひな形を作る。送る先は、後で決める",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"name":{"type":"string"},"description":{"type":"string"},"locale":{"type":"string","enum":["ja","en","zh"]},"subject":{"type":"string"},"body":{"type":"string"}},
+    "required": ["name","locale","body"]
+   }
+  },
+  "patterns.get": {"level":"read","about":"ひな形 1 つ","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string"}},"required":["id"]}},
+  "patterns.list": {"level":"read","about":"通知の文のひな形の全部","input":{"type":"object","additionalProperties":false,"properties":{}}},
+  "patterns.remove": {"level":"human","about":"ひな形を消す","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string"}},"required":["id"]}},
+  "patterns.update": {
+   "level": "write",
+   "about": "ひな形の、送った項目だけを直す",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "id": {"type":"string"},
+     "name": {"type":"string"},
+     "description": {"type":"string"},
+     "locale": {"type":"string","enum":["ja","en","zh"]},
+     "subject": {"type":"string"},
+     "body": {"type":"string"},
+     "channel": {"type":"string","enum":["all","slack","discord","discord_bot","line","webhook","email","sms","alexa","voice","web","webpush"]},
+     "channelConfig": {"type":"object","properties":{"credentialName":{"type":"string"},"serverId":{"type":"string"},"channelId":{"type":"string"},"from":{"type":"string"},"replyTo":{"type":"string"}}}
+    },
+    "required": ["id"]
+   }
+  },
+  "preferences.get": {"level":"read","about":"1 人の、受け取り方の設定","input":{"type":"object","additionalProperties":false,"properties":{"userId":{"type":"string"}},"required":["userId"]}},
+  "preferences.save": {
+   "level": "human",
+   "about": "1 人の宛先を直す。この人への通知が、ここへ届く",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"userId":{"type":"string"},"lineUserId":{"type":"string"},"lineCredentialName":{"type":"string"},"slackUserId":{"type":"string"},"email":{"type":"string"}},
+    "required": ["userId"]
+   }
+  },
+  "session.end": {"level":"write","about":"ログアウトする","input":{"type":"object","additionalProperties":false,"properties":{}}}
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "format": "nuntius-ui-io/1",
+ "scene": "preferences",
+ "title": "受け取り方",
+ "about": "利用者ごとに、どの送り方で知らせるかを決めます。",
+ "address": "#preferences",
+ "menu": true,
+ "own": false,
+ "state": {},
+ "needs": [{"part":"preference-find","why":"直す人を、番号で選びます。"}],
+ "parts": ["me-bar","preference-find"],
+ "reads": [
+  {
+   "op": "me.get",
+   "level": "read",
+   "about": "ログインしている人",
+   "route": "GET /api/auth/me",
+   "input": {},
+   "output": {"email":{"type":"string","text":"文字","required":true},"name":{"type":"string","text":"文字","required":true},"role":{"type":"string","text":"文字","required":true}},
+   "empty": [],
+   "errors": {"Not authenticated":"ログインしてください。","Invalid or expired token":"ログインが切れました。もう一度ログインしてください。","Internal server error":"サーバの中で失敗しました。少し待ってから、もう一度行ってください。"},
+   "parts": ["me-bar"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "session.end",
+   "level": "write",
+   "about": "ログアウトする",
+   "route": "POST /api/auth/logout",
+   "input": {},
+   "confirm": false,
+   "output": {},
+   "errors": {"Internal server error":"サーバの中で失敗しました。少し待ってから、もう一度行ってください。"},
+   "parts": ["me-bar"]
+  }
+ ],
+ "links": ["#preference"]
+}

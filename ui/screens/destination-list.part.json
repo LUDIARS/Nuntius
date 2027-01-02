@@ -1,0 +1,47 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "destination-list",
+  "title": "送る先に使う鍵を選ぶ所",
+  "props": { "id": { "type": "text" } },
+  "emits": { "chosen": [], "bot": ["name"] },
+  "reads": { "found": { "op": "credentials.list" } },
+  "words": {
+    "channel": {
+      "slack": "Slack",
+      "discord": "Discord (Webhook)",
+      "discord_bot": "Discord (BOT)",
+      "line": "LINE",
+      "webhook": "Webhook",
+      "email": "メール",
+      "sms": "SMS",
+      "alexa": "Alexa",
+      "voice": "電話の音声",
+      "web": "サービスの中のお知らせ",
+      "webpush": "ブラウザの通知"
+    }
+  },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.found.credentials",
+      "key": "name",
+      "where": { "path": "enabled", "is": true },
+      "group": { "by": "{channel|words:channel}", "title": "{group}" },
+      "empty": "使える鍵がありません。先に「送り先の鍵」で足してください。",
+      "title": "{name}",
+      "body": [
+        {
+          "type": "action",
+          "when": { "path": "channel", "not": "discord_bot" },
+          "label": "この鍵で送る",
+          "op": "patterns.update",
+          "input": { "id": "{$props.id}", "channel": "{channel}", "channelConfig": { "credentialName": "{name}" } },
+          "done": "送る先を決めました。",
+          "emit": { "event": "chosen" }
+        },
+        { "type": "link", "when": { "path": "channel", "is": "discord_bot" }, "label": "サーバとチャンネルを選ぶ", "emit": { "event": "bot", "with": { "name": "{name}" } } }
+      ]
+    }
+  ]
+}

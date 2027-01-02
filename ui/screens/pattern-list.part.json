@@ -1,0 +1,37 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "pattern-list",
+  "title": "ひな形の一覧",
+  "emits": { "open": ["id"] },
+  "reads": { "found": { "op": "patterns.list" } },
+  "words": {
+    "channel": {
+      "all": "まだ決めていない",
+      "slack": "Slack",
+      "discord": "Discord (Webhook)",
+      "discord_bot": "Discord (BOT)",
+      "line": "LINE",
+      "webhook": "Webhook",
+      "email": "メール",
+      "sms": "SMS",
+      "alexa": "Alexa",
+      "voice": "電話の音声",
+      "web": "サービスの中のお知らせ",
+      "webpush": "ブラウザの通知"
+    },
+    "locale": { "ja": "日本語", "en": "英語", "zh": "中国語" }
+  },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.found.templates",
+      "key": "id",
+      "empty": "ひな形がまだありません。「ひな形を作る」から足してください。",
+      "title": "{name}",
+      "badges": [{ "value": "{channel|words:channel}" }, { "value": "{locale|words:locale}", "tone": "soft" }],
+      "lines": [{ "value": "{description}", "when": { "path": "description", "empty": false } }],
+      "body": [{ "type": "link", "label": "開く", "emit": { "event": "open", "with": { "id": "{id}" } } }]
+    }
+  ]
+}

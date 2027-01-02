@@ -1,0 +1,11 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "pattern-new",
+  "title": "ひな形を作る",
+  "needs": [{ "part": "pattern-create", "why": "何度も送る知らせの文を、1 つにまとめます。" }],
+  "body": [
+    { "type": "link", "label": "ひな形の一覧へ戻る", "go": "patterns" },
+    { "type": "part", "part": "pattern-create", "on": { "made": { "go": "destination", "with": { "id": "{$event.id}" } } } }
+  ]
+}

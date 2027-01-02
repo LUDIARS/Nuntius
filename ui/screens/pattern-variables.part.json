@@ -1,0 +1,43 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "pattern-variables",
+  "title": "差し替える所の説明",
+  "props": { "id": { "type": "text" } },
+  "reads": { "one": { "op": "patterns.get", "input": { "id": "{$props.id}" } }, "blanks": { "op": "patterns.blanks", "input": { "id": "{$props.id}" } } },
+  "body": [
+    {
+      "type": "section",
+      "title": "差し替える所",
+      "body": [
+        {
+          "type": "text",
+          "when": { "path": "$reads.blanks.unexplained", "empty": false },
+          "value": "文にあるのに、説明が無い物: {$reads.blanks.unexplained|join}",
+          "tone": "warn"
+        },
+        {
+          "type": "list",
+          "from": "$reads.one.variables",
+          "key": "name",
+          "empty": "説明を付けた物は、まだありません。",
+          "title": "{name}",
+          "badges": [{ "value": "必ず入れる", "tone": "accent", "when": { "path": "required", "is": true } }],
+          "lines": [{ "value": "{label}", "when": { "path": "label", "empty": false } }, { "value": "例: {example}", "tone": "soft", "when": { "path": "example", "empty": false } }],
+          "body": [{ "type": "action", "label": "説明を消す", "op": "patterns.remove-variable", "input": { "id": "{$props.id}", "name": "{name}" }, "done": "消しました。" }]
+        },
+        {
+          "type": "form",
+          "title": "説明を足す・直す",
+          "fields": [
+            { "name": "name", "label": "差し替える所の名前", "input": "text", "required": true, "hint": "同じ名前があれば、書き直します。" },
+            { "name": "label", "label": "見せる名前", "input": "text", "blank": "" },
+            { "name": "example", "label": "例", "input": "text", "blank": "" },
+            { "name": "required", "label": "必ず入れる", "input": "checkbox", "blank": false }
+          ],
+          "submit": { "label": "説明を残す", "op": "patterns.set-variable", "input": { "id": "{$props.id}" }, "done": "残しました。" }
+        }
+      ]
+    }
+  ]
+}

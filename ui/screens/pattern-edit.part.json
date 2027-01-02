@@ -1,0 +1,53 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "pattern-edit",
+  "title": "ひな形の文を直す所",
+  "own": true,
+  "props": { "id": { "type": "text" } },
+  "emits": { "removed": [] },
+  "reads": { "one": { "op": "patterns.get", "input": { "id": "{$props.id}" } } },
+  "body": [
+    {
+      "type": "section",
+      "title": "{$reads.one.name}",
+      "body": [
+        {
+          "type": "form",
+          "fields": [
+            { "name": "name", "label": "ひな形の名前", "input": "text", "required": true, "value": "{$reads.one.name}" },
+            { "name": "description", "label": "説明 (ここだけで見えます)", "input": "text", "value": "{$reads.one.description}", "blank": "" },
+            {
+              "name": "locale",
+              "label": "言葉",
+              "input": "select",
+              "required": true,
+              "value": "{$reads.one.locale}",
+              "options": [{ "value": "ja", "label": "日本語" }, { "value": "en", "label": "英語" }, { "value": "zh", "label": "中国語" }]
+            },
+            { "name": "subject", "label": "件名", "input": "text", "value": "{$reads.one.subject}", "blank": "", "hint": "メールなどで使います。" },
+            {
+              "name": "body",
+              "label": "本文",
+              "input": "textarea",
+              "required": true,
+              "value": "{$reads.one.body}",
+              "hint": "差し替える所は、名前 (英数字と _) を、波かっこ 2 つずつで囲みます。"
+            }
+          ],
+          "submit": { "label": "文を残す", "op": "patterns.update", "input": { "id": "{$props.id}" }, "look": "main", "done": "残しました。次に送る物から、この文になります。" }
+        },
+        {
+          "type": "action",
+          "label": "このひな形を消す",
+          "op": "patterns.remove",
+          "input": { "id": "{$props.id}" },
+          "look": "danger",
+          "confirm": "「{$reads.one.name}」を消します。元には戻せません。このひな形を使っている予約は、送れなくなる事があります。",
+          "done": "消しました。",
+          "emit": { "event": "removed" }
+        }
+      ]
+    }
+  ]
+}

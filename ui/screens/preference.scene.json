@@ -1,0 +1,22 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "preference",
+  "title": "1 人の受け取り方",
+  "own": true,
+  "needs": [{ "part": "preference-order", "why": "この人に、どの順で知らせを試すかを決めます。" }, { "part": "preference-address", "why": "知らせが、本人の宛先へ届くようにします。" }],
+  "state": { "userId": "" },
+  "body": [
+    { "type": "link", "label": "ほかの人を選ぶ", "go": "preferences" },
+    { "type": "text", "when": { "path": "$state.userId", "empty": true }, "value": "先に、人を選んでください。", "tone": "soft" },
+    {
+      "type": "section",
+      "when": { "path": "$state.userId", "empty": false },
+      "title": "{$state.userId}",
+      "body": [
+        { "type": "part", "part": "preference-order", "with": { "userId": "{$state.userId}" } },
+        { "type": "part", "part": "preference-address", "with": { "userId": "{$state.userId}" } }
+      ]
+    }
+  ]
+}

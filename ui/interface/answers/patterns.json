@@ -1,0 +1,89 @@
+{
+  "patterns.list": {
+    "level": "read",
+    "about": "通知の文のひな形の全部",
+    "output": {
+      "templates": [
+        {
+          "id": "text",
+          "name": "text",
+          "description": "text?",
+          "channel": "=all|slack|discord|discord_bot|line|webhook|email|sms|alexa|voice|web|webpush",
+          "locale": "text",
+          "subject": "text?",
+          "body": "text",
+          "variables": [{ "name": "text", "label?": "text", "description?": "text", "required?": "flag", "example?": "text" }],
+          "mentions": [{ "key": "text", "label": "text", "channelValues?": { "*": "text" } }],
+          "channelConfig": { "credentialName?": "text", "serverId?": "text", "channelId?": "text", "from?": "text", "replyTo?": "text" },
+          "projectKey": "text",
+          "createdAt": "iso",
+          "updatedAt": "iso"
+        }
+      ]
+    },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required"],
+    "route": "GET /api/templates",
+    "at": "src/app.ts"
+  },
+  "patterns.get": {
+    "level": "read",
+    "about": "ひな形 1 つ",
+    "input": { "id": "text" },
+    "output": {
+      "id": "text",
+      "name": "text",
+      "description": "text?",
+      "channel": "=all|slack|discord|discord_bot|line|webhook|email|sms|alexa|voice|web|webpush",
+      "locale": "text",
+      "subject": "text?",
+      "body": "text",
+      "variables": [{ "name": "text", "label?": "text", "description?": "text", "required?": "flag", "example?": "text" }],
+      "mentions": [{ "key": "text", "label": "text", "channelValues?": { "*": "text" } }],
+      "channelConfig": { "credentialName?": "text", "serverId?": "text", "channelId?": "text", "from?": "text", "replyTo?": "text" },
+      "projectKey": "text",
+      "createdAt": "iso",
+      "updatedAt": "iso"
+    },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required", "Template not found"],
+    "route": "GET /api/templates/:id",
+    "at": "src/app.ts"
+  },
+  "patterns.create": {
+    "level": "write",
+    "about": "ひな形を作る。送る先は、後で決める",
+    "input": { "name": "text", "description?": "text", "locale": "=ja|en|zh", "subject?": "text", "body": "text" },
+    "output": { "id": "text", "name": "text" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required", "name and body are required"],
+    "route": "POST /api/templates",
+    "at": "src/app.ts"
+  },
+  "patterns.update": {
+    "level": "write",
+    "about": "ひな形の、送った項目だけを直す",
+    "input": {
+      "id": "text",
+      "name?": "text",
+      "description?": "text",
+      "locale?": "=ja|en|zh",
+      "subject?": "text",
+      "body?": "text",
+      "channel?": "=all|slack|discord|discord_bot|line|webhook|email|sms|alexa|voice|web|webpush",
+      "channelConfig?": { "credentialName?": "text", "serverId?": "text", "channelId?": "text", "from?": "text", "replyTo?": "text" }
+    },
+    "output": { "id": "text", "updated": "flag" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required", "Template not found"],
+    "route": "PUT /api/templates/:id",
+    "at": "src/app.ts",
+    "note": "送る先の細かい設定 (channelConfig) は、丸ごと置き換わる。"
+  },
+  "patterns.remove": {
+    "level": "human",
+    "about": "ひな形を消す",
+    "input": { "id": "text" },
+    "output": { "id": "text", "deleted": "flag" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "Project token required"],
+    "route": "DELETE /api/templates/:id",
+    "at": "src/app.ts",
+    "note": "無い番号でも、消したと返る。"
+  }
+}

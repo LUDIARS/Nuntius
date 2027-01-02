@@ -1,0 +1,28 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "pattern",
+  "title": "ひな形 1 つ",
+  "own": true,
+  "needs": [
+    { "part": "pattern-edit", "why": "送る文を直します。" },
+    { "part": "pattern-destination", "why": "どこへ送る文かを確かめます。" },
+    { "part": "pattern-test", "why": "使い始める前に、できあがりと届き方を確かめます。" }
+  ],
+  "state": { "id": "" },
+  "body": [
+    { "type": "link", "label": "ひな形の一覧へ戻る", "go": "patterns" },
+    { "type": "text", "when": { "path": "$state.id", "empty": true }, "value": "一覧からひな形を選んでください。", "tone": "soft" },
+    { "type": "part", "part": "pattern-edit", "when": { "path": "$state.id", "empty": false }, "with": { "id": "{$state.id}" }, "on": { "removed": { "go": "patterns" } } },
+    { "type": "part", "part": "pattern-mentions", "when": { "path": "$state.id", "empty": false }, "with": { "id": "{$state.id}" } },
+    {
+      "type": "part",
+      "part": "pattern-destination",
+      "when": { "path": "$state.id", "empty": false },
+      "with": { "id": "{$state.id}" },
+      "on": { "change": { "go": "destination", "with": { "id": "{$state.id}" } } }
+    },
+    { "type": "part", "part": "pattern-variables", "when": { "path": "$state.id", "empty": false }, "with": { "id": "{$state.id}" } },
+    { "type": "part", "part": "pattern-test", "when": { "path": "$state.id", "empty": false }, "with": { "id": "{$state.id}" } }
+  ]
+}
