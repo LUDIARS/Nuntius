@@ -1,0 +1,38 @@
+{
+ "format": "nuntius-ui-io/1",
+ "scene": "pattern-new",
+ "title": "ひな形を作る",
+ "address": "#pattern-new",
+ "menu": false,
+ "own": false,
+ "state": {},
+ "needs": [{"part":"pattern-create","why":"何度も送る知らせの文を、1 つにまとめます。"}],
+ "parts": ["pattern-create"],
+ "reads": [],
+ "acts": [
+  {
+   "op": "patterns.create",
+   "level": "write",
+   "about": "ひな形を作る。送る先は、後で決める",
+   "route": "POST /api/templates",
+   "input": {
+    "name": {"type":"string","required":true,"from":["入力欄「ひな形の名前」"]},
+    "description": {"type":"string","required":false,"from":["入力欄「説明 (ここだけで見えます)」"]},
+    "locale": {"type":"string","enum":["ja","en","zh"],"required":true,"from":["入力欄「言葉」"]},
+    "subject": {"type":"string","required":false,"from":["入力欄「件名」"]},
+    "body": {"type":"string","required":true,"from":["入力欄「本文」"]}
+   },
+   "confirm": false,
+   "output": {"id":{"type":"string","text":"文字","required":true}},
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "name and body are required": "名前と本文を書いてください。"
+   },
+   "parts": ["pattern-create"]
+  }
+ ],
+ "links": ["#destination","#patterns"]
+}

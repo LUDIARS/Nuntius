@@ -1,0 +1,31 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "pattern-mentions",
+  "title": "呼びかけを足す所",
+  "props": { "id": { "type": "text" } },
+  "reads": { "one": { "op": "patterns.get", "input": { "id": "{$props.id}" } }, "found": { "op": "patterns.mentions", "input": { "id": "{$props.id}" } } },
+  "state": { "search": "" },
+  "words": { "type": { "role": "役割", "member": "人", "channel": "チャンネル" } },
+  "body": [
+    {
+      "type": "fold",
+      "title": "呼びかけを足す (Discord)",
+      "body": [
+        { "type": "text", "value": "押すと、本文の終わりに足します。場所は、文を直す所で動かしてください。", "tone": "soft" },
+        { "type": "text", "when": { "path": "$reads.found.warnings", "empty": false }, "value": "読めなかった物: {$reads.found.warnings|join}", "tone": "warn" },
+        { "type": "filter", "state": "search", "label": "探す", "as": "text" },
+        {
+          "type": "list",
+          "from": "$reads.found.items",
+          "key": "key",
+          "where": { "path": "label", "has": "{$state.search}" },
+          "empty": "呼びかけられる相手がいません。Discord を送る先に選ぶと出ます。",
+          "title": "{label}",
+          "badges": [{ "value": "{type|words:type}", "tone": "soft" }],
+          "body": [{ "type": "action", "label": "本文に足す", "op": "patterns.add-mention", "input": { "id": "{$props.id}", "key": "{key}" }, "done": "足しました。" }]
+        }
+      ]
+    }
+  ]
+}

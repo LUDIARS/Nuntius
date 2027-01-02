@@ -1,0 +1,32 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "discord-channels",
+  "title": "送るチャンネルを選ぶ所",
+  "props": { "id": { "type": "text" }, "credential": { "type": "text" }, "server": { "type": "text" } },
+  "emits": { "chosen": [] },
+  "reads": { "found": { "op": "discord.channels", "input": { "channel": "discord_bot", "credentialName": "{$props.credential}", "serverId": "{$props.server}" } } },
+  "body": [
+    {
+      "type": "list",
+      "from": "$reads.found.channels",
+      "key": "id",
+      "empty": "送れるチャンネルが見つかりません。BOT の権限を確かめてください。",
+      "title": "#{name}",
+      "body": [
+        {
+          "type": "action",
+          "label": "このチャンネルへ送る",
+          "op": "patterns.update",
+          "input": {
+            "id": "{$props.id}",
+            "channel": "discord_bot",
+            "channelConfig": { "credentialName": "{$props.credential}", "serverId": "{$props.server}", "channelId": "{id}" }
+          },
+          "done": "送る先を決めました。",
+          "emit": { "event": "chosen" }
+        }
+      ]
+    }
+  ]
+}

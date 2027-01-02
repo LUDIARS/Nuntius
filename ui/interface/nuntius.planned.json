@@ -1,0 +1,64 @@
+{
+ "format": "ludiars-ui/1",
+ "kind": "operations",
+ "name": "nuntius",
+ "contract": "nt-front/1",
+ "operations": {
+  "credentials.set-enabled": {
+   "level": "human",
+   "about": "鍵を、送信に使うか止めるかを切り替える",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"channel":{"type":"string","enum":["slack","discord","discord_bot","line","webhook","email","sms","alexa","voice","web","webpush"]},"name":{"type":"string"},"enabled":{"type":"boolean"}},
+    "required": ["channel","name","enabled"]
+   }
+  },
+  "patterns.add-mention": {"level":"write","about":"本文の終わりに、呼びかけを足す","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string"},"key":{"type":"string"}},"required":["id","key"]}},
+  "patterns.blanks": {"level":"read","about":"文の中にある、差し替える所の名前","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string"}},"required":["id"]}},
+  "patterns.mentions": {"level":"read","about":"このひな形で使える、呼びかける相手","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string"}},"required":["id"]}},
+  "patterns.preview": {"level":"write","about":"値を入れた文を見る。送らない","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string"},"values":{"type":"string"}},"required":["id"]}},
+  "patterns.remove-variable": {"level":"write","about":"差し替える所の説明を消す。文は変わらない","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"]}},
+  "patterns.set-mail": {
+   "level": "write",
+   "about": "メールの差出人と返信先を決める",
+   "input": {"type":"object","additionalProperties":false,"properties":{"id":{"type":"string"},"from":{"type":"string"},"replyTo":{"type":"string"}},"required":["id"]}
+  },
+  "patterns.set-variable": {
+   "level": "write",
+   "about": "差し替える所の説明を足すか直す",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"id":{"type":"string"},"name":{"type":"string"},"label":{"type":"string"},"example":{"type":"string"},"required":{"type":"boolean"}},
+    "required": ["id","name"]
+   }
+  },
+  "patterns.test-send": {"level":"human","about":"値を入れて、本物の送り先へ 1 通送る","input":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string"},"values":{"type":"string"}},"required":["id"]}},
+  "preferences.move-channel": {
+   "level": "human",
+   "about": "試す順番を 1 つ動かす",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "userId": {"type":"string"},
+     "channel": {"type":"string","enum":["slack","discord","discord_bot","line","webhook","email","sms","alexa","voice","web","webpush"]},
+     "to": {"type":"string","enum":["up","down"]}
+    },
+    "required": ["userId","channel","to"]
+   }
+  },
+  "preferences.order": {"level":"read","about":"1 人に通知を試す順番","input":{"type":"object","additionalProperties":false,"properties":{"userId":{"type":"string"}},"required":["userId"]}},
+  "preferences.set-channel": {
+   "level": "human",
+   "about": "試す送り方に足すか、外す。足した物は最後になる",
+   "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {"userId":{"type":"string"},"channel":{"type":"string","enum":["slack","discord","discord_bot","line","webhook","email","sms","alexa","voice","web","webpush"]},"used":{"type":"boolean"}},
+    "required": ["userId","channel","used"]
+   }
+  }
+ }
+}

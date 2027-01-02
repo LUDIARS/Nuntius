@@ -1,0 +1,12 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "patterns",
+  "title": "通知のひな形",
+  "needs": [{ "part": "pattern-list", "why": "直すひな形と、送る先が決まっていないひな形を見つけます。" }],
+  "body": [
+    { "type": "part", "part": "me-bar" },
+    { "type": "link", "label": "ひな形を作る", "go": "pattern-new" },
+    { "type": "part", "part": "pattern-list", "on": { "open": { "go": "pattern", "with": { "id": "{$event.id}" } } } }
+  ]
+}

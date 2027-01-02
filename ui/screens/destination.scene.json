@@ -1,0 +1,52 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "destination",
+  "title": "送る先を選ぶ",
+  "needs": [{ "part": "destination-list", "why": "どのサービスの、どの鍵で送るかを決めます。" }, { "part": "discord-channels", "why": "Discord の時は、届くチャンネルまで決めます。" }],
+  "state": { "id": "", "bot": "", "server": "", "title": "" },
+  "body": [
+    { "type": "link", "label": "ひな形へ戻る", "go": "pattern", "with": { "id": "{$state.id}" } },
+    { "type": "text", "when": { "path": "$state.id", "empty": true }, "value": "一覧からひな形を選んでください。", "tone": "soft" },
+    {
+      "type": "part",
+      "part": "destination-list",
+      "when": [{ "path": "$state.id", "empty": false }, { "path": "$state.bot", "empty": true }],
+      "with": { "id": "{$state.id}" },
+      "on": { "chosen": { "go": "pattern", "with": { "id": "{$state.id}" } }, "bot": { "set": { "bot": "{$event.name}", "server": "", "title": "" } } }
+    },
+    {
+      "type": "section",
+      "when": [{ "path": "$state.id", "empty": false }, { "path": "$state.bot", "empty": false }, { "path": "$state.server", "empty": true }],
+      "title": "1. サーバを選ぶ",
+      "body": [
+        {
+          "type": "part",
+          "part": "discord-servers",
+          "with": { "credential": "{$state.bot}", "choose": true },
+          "on": { "pick": { "set": { "server": "{$event.server}", "title": "{$event.title}" } } }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "when": [{ "path": "$state.id", "empty": false }, { "path": "$state.server", "empty": false }],
+      "title": "2. {$state.title} のチャンネルを選ぶ",
+      "body": [
+        {
+          "type": "part",
+          "part": "discord-channels",
+          "with": { "id": "{$state.id}", "credential": "{$state.bot}", "server": "{$state.server}" },
+          "on": { "chosen": { "go": "pattern", "with": { "id": "{$state.id}" } } }
+        }
+      ]
+    },
+    {
+      "type": "link",
+      "when": { "path": "$state.bot", "empty": false },
+      "label": "鍵から選び直す",
+      "go": "destination",
+      "with": { "id": "{$state.id}", "bot": "", "server": "", "title": "" }
+    }
+  ]
+}

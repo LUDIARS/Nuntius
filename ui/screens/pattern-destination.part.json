@@ -1,0 +1,64 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "pattern-destination",
+  "title": "ひな形の送る先",
+  "props": { "id": { "type": "text" } },
+  "emits": { "change": [] },
+  "reads": { "one": { "op": "patterns.get", "input": { "id": "{$props.id}" } } },
+  "words": {
+    "channel": {
+      "all": "まだ決めていない",
+      "slack": "Slack",
+      "discord": "Discord (Webhook)",
+      "discord_bot": "Discord (BOT)",
+      "line": "LINE",
+      "webhook": "Webhook",
+      "email": "メール",
+      "sms": "SMS",
+      "alexa": "Alexa",
+      "voice": "電話の音声",
+      "web": "サービスの中のお知らせ",
+      "webpush": "ブラウザの通知"
+    }
+  },
+  "body": [
+    {
+      "type": "section",
+      "title": "送る先",
+      "body": [
+        { "type": "text", "when": { "path": "$reads.one.channel", "is": "all" }, "value": "送る先がまだ決まっていません。このままでは試し送りができません。", "tone": "warn" },
+        {
+          "type": "detail",
+          "rows": [
+            { "label": "送り方", "value": "{$reads.one.channel|words:channel}" },
+            {
+              "label": "使う鍵",
+              "when": { "path": "$reads.one.channelConfig.credentialName", "empty": false },
+              "value": "{$reads.one.channelConfig.credentialName}"
+            },
+            { "label": "サーバの番号", "when": { "path": "$reads.one.channelConfig.serverId", "empty": false }, "value": "{$reads.one.channelConfig.serverId}" },
+            { "label": "チャンネルの番号", "when": { "path": "$reads.one.channelConfig.channelId", "empty": false }, "value": "{$reads.one.channelConfig.channelId}" }
+          ]
+        },
+        { "type": "link", "label": "送る先を選び直す", "emit": { "event": "change" } },
+        {
+          "type": "form",
+          "when": { "path": "$reads.one.channel", "is": "email" },
+          "fields": [
+            {
+              "name": "from",
+              "label": "差出人",
+              "input": "text",
+              "value": "{$reads.one.channelConfig.from}",
+              "blank": "",
+              "hint": "空なら、鍵の設定のまま。例: noreply@example.com"
+            },
+            { "name": "replyTo", "label": "返信先", "input": "text", "value": "{$reads.one.channelConfig.replyTo}", "blank": "", "hint": "例: support@example.com" }
+          ],
+          "submit": { "label": "差出人と返信先を残す", "op": "patterns.set-mail", "input": { "id": "{$props.id}" }, "done": "残しました。" }
+        }
+      ]
+    }
+  ]
+}

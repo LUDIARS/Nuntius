@@ -1,0 +1,35 @@
+{
+  "preferences.get": {
+    "level": "read",
+    "about": "1 人の、受け取り方の設定",
+    "input": { "userId": "text" },
+    "output": {
+      "preferences": {
+        "id?": "text",
+        "userId": "text",
+        "channels": ["=slack|discord|discord_bot|line|webhook|email|sms|alexa|voice|web|webpush"],
+        "projectKey": "text",
+        "lineUserId?": "text?",
+        "lineCredentialName?": "text?",
+        "slackUserId?": "text?",
+        "email?": "text?",
+        "createdAt?": "iso",
+        "updatedAt?": "iso"
+      }
+    },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "auth required", "userId required"],
+    "route": "GET /api/notify/preferences",
+    "at": "src/routes/notify.ts",
+    "note": "設定が無い人も、知らない番号の人も、空の設定で返る。"
+  },
+  "preferences.save": {
+    "level": "human",
+    "about": "1 人の宛先を直す。この人への通知が、ここへ届く",
+    "input": { "userId": "text", "lineUserId?": "text", "lineCredentialName?": "text", "slackUserId?": "text", "email?": "text" },
+    "output": { "id": "text", "status": "=created|updated" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "auth required", "userId required"],
+    "route": "PUT /api/notify/preferences",
+    "at": "src/routes/notify.ts",
+    "note": "null を送ると、前の値が残る。消す時は、空の文字を送る。"
+  }
+}

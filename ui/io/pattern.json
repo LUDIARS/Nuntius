@@ -1,0 +1,258 @@
+{
+ "format": "nuntius-ui-io/1",
+ "scene": "pattern",
+ "title": "ひな形 1 つ",
+ "address": "#pattern",
+ "menu": false,
+ "own": true,
+ "state": {"id":""},
+ "needs": [{"part":"pattern-edit","why":"送る文を直します。"},{"part":"pattern-destination","why":"どこへ送る文かを確かめます。"},{"part":"pattern-test","why":"使い始める前に、できあがりと届き方を確かめます。"}],
+ "parts": ["pattern-destination","pattern-edit","pattern-mentions","pattern-test","pattern-variables"],
+ "reads": [
+  {
+   "op": "patterns.get",
+   "level": "read",
+   "about": "ひな形 1 つ",
+   "route": "GET /api/templates/:id",
+   "input": {"id":{"type":"string","required":true,"from":["{$props.id}"]}},
+   "output": {
+    "body": {"type":"string","text":"文字","required":true},
+    "channel": {
+     "type": "string",
+     "enum": ["all","slack","discord","discord_bot","line","webhook","email","sms","alexa","voice","web","webpush"],
+     "text": "`all` `slack` `discord` `discord_bot` `line` `webhook` `email` `sms` `alexa` `voice` `web` `webpush`",
+     "required": true
+    },
+    "channelConfig.channelId": {"type":"string","text":"文字","required":false},
+    "channelConfig.credentialName": {"type":"string","text":"文字","required":false},
+    "channelConfig.from": {"type":"string","text":"文字","required":false},
+    "channelConfig.replyTo": {"type":"string","text":"文字","required":false},
+    "channelConfig.serverId": {"type":"string","text":"文字","required":false},
+    "description": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "locale": {"type":"string","text":"文字","required":true},
+    "name": {"type":"string","text":"文字","required":true},
+    "subject": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "variables[].example": {"type":"string","text":"文字","required":false},
+    "variables[].label": {"type":"string","text":"文字","required":false},
+    "variables[].name": {"type":"string","text":"文字","required":true},
+    "variables[].required": {"type":"boolean","text":"真偽","required":false}
+   },
+   "empty": ["説明を付けた物は、まだありません。"],
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "Template not found": "このひな形は、もうありません。一覧から選び直してください。"
+   },
+   "parts": ["pattern-destination","pattern-edit","pattern-mentions","pattern-test","pattern-variables"]
+  },
+  {
+   "op": "patterns.mentions",
+   "level": "read",
+   "about": "このひな形で使える、呼びかける相手",
+   "route": "GET /api/templates/:id/mentions",
+   "planned": {"route":"GET /api/templates/:id/mentions","why":"今は画面の側が、全員と、つながっている人への呼びかけを自分で足し、Discord の分 (`POST /api/discord/mentions`) とつないでいる。1 つにして返す口が要る。Discord のほかは空で返す。warnings は、読めなかった物を日本語の文で返す。"},
+   "input": {"id":{"type":"string","required":true,"from":["{$props.id}"]}},
+   "output": {
+    "items[].key": {"type":"string","text":"文字","required":true},
+    "items[].label": {"type":"string","text":"文字","required":true},
+    "items[].type": {"type":"string","enum":["role","member","channel"],"text":"`role` `member` `channel`","required":true},
+    "warnings": {"type":"array","text":"文字の並び","required":true}
+   },
+   "empty": ["呼びかけられる相手がいません。Discord を送る先に選ぶと出ます。"],
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "Template not found": "このひな形は、もうありません。一覧から選び直してください。"
+   },
+   "parts": ["pattern-mentions"]
+  },
+  {
+   "op": "patterns.blanks",
+   "level": "read",
+   "about": "文の中にある、差し替える所の名前",
+   "route": "GET /api/templates/:id/blanks",
+   "planned": {"route":"GET /api/templates/:id/blanks","why":"今は画面の側が、件名と本文から拾っている。unexplained は、文にあるのに説明が無い名前。"},
+   "input": {"id":{"type":"string","required":true,"from":["{$props.id}"]}},
+   "output": {"names":{"type":"array","text":"文字の並び","required":true},"unexplained":{"type":"array","text":"文字の並び","required":true}},
+   "empty": [],
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "Template not found": "このひな形は、もうありません。一覧から選び直してください。"
+   },
+   "parts": ["pattern-test","pattern-variables"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "patterns.update",
+   "level": "write",
+   "about": "ひな形の、送った項目だけを直す",
+   "route": "PUT /api/templates/:id",
+   "input": {
+    "name": {"type":"string","required":false,"from":["入力欄「ひな形の名前」"]},
+    "description": {"type":"string","required":false,"from":["入力欄「説明 (ここだけで見えます)」"]},
+    "locale": {"type":"string","enum":["ja","en","zh"],"required":false,"from":["入力欄「言葉」"]},
+    "subject": {"type":"string","required":false,"from":["入力欄「件名」"]},
+    "body": {"type":"string","required":false,"from":["入力欄「本文」"]},
+    "id": {"type":"string","required":true,"from":["{$props.id}"]}
+   },
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "Template not found": "このひな形は、もうありません。一覧から選び直してください。"
+   },
+   "note": "送る先の細かい設定 (channelConfig) は、丸ごと置き換わる。",
+   "parts": ["pattern-edit"]
+  },
+  {
+   "op": "patterns.remove",
+   "level": "human",
+   "about": "ひな形を消す",
+   "route": "DELETE /api/templates/:id",
+   "input": {"id":{"type":"string","required":true,"from":["{$props.id}"]}},
+   "confirm": true,
+   "output": {},
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。"
+   },
+   "note": "無い番号でも、消したと返る。",
+   "parts": ["pattern-edit"]
+  },
+  {
+   "op": "patterns.add-mention",
+   "level": "write",
+   "about": "本文の終わりに、呼びかけを足す",
+   "route": "POST /api/templates/:id/mentions",
+   "planned": {"route":"POST /api/templates/:id/mentions","why":"今は画面の側が、本文と、相手の番号の対応の両方を書き換えている。"},
+   "input": {"id":{"type":"string","required":true,"from":["{$props.id}"]},"key":{"type":"string","required":true,"from":["{key}"]}},
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "Template not found": "このひな形は、もうありません。一覧から選び直してください。"
+   },
+   "parts": ["pattern-mentions"]
+  },
+  {
+   "op": "patterns.set-mail",
+   "level": "write",
+   "about": "メールの差出人と返信先を決める",
+   "route": "PUT /api/templates/:id/mail",
+   "planned": {"route":"PUT /api/templates/:id/mail","why":"今の口は、送る先の設定を丸ごと置き換える。欄の 2 つだけを直す形が無い。"},
+   "input": {"from":{"type":"string","required":false,"from":["入力欄「差出人」"]},"replyTo":{"type":"string","required":false,"from":["入力欄「返信先」"]},"id":{"type":"string","required":true,"from":["{$props.id}"]}},
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "Template not found": "このひな形は、もうありません。一覧から選び直してください。"
+   },
+   "parts": ["pattern-destination"]
+  },
+  {
+   "op": "patterns.remove-variable",
+   "level": "write",
+   "about": "差し替える所の説明を消す。文は変わらない",
+   "route": "DELETE /api/templates/:id/variables/:name",
+   "planned": {"route":"DELETE /api/templates/:id/variables/:name","why":"同上。"},
+   "input": {"id":{"type":"string","required":true,"from":["{$props.id}"]},"name":{"type":"string","required":true,"from":["{name}"]}},
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "Template not found": "このひな形は、もうありません。一覧から選び直してください。"
+   },
+   "parts": ["pattern-variables"]
+  },
+  {
+   "op": "patterns.set-variable",
+   "level": "write",
+   "about": "差し替える所の説明を足すか直す",
+   "route": "PUT /api/templates/:id/variables/:name",
+   "planned": {"route":"PUT /api/templates/:id/variables/:name","why":"今の口は、全部の並びを 1 度に受ける。1 つだけを直す形が無い。"},
+   "input": {
+    "name": {"type":"string","required":true,"from":["入力欄「差し替える所の名前」"]},
+    "label": {"type":"string","required":false,"from":["入力欄「見せる名前」"]},
+    "example": {"type":"string","required":false,"from":["入力欄「例」"]},
+    "required": {"type":"boolean","required":false,"from":["入力欄「必ず入れる」"]},
+    "id": {"type":"string","required":true,"from":["{$props.id}"]}
+   },
+   "confirm": false,
+   "output": {},
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "Template not found": "このひな形は、もうありません。一覧から選び直してください。"
+   },
+   "parts": ["pattern-variables"]
+  },
+  {
+   "op": "patterns.preview",
+   "level": "write",
+   "about": "値を入れた文を見る。送らない",
+   "route": "POST /api/templates/:id/render",
+   "planned": {"route":"POST /api/templates/:id/render","why":"口はあるが、値を名前の決まらない組で受ける。1 行に 1 つ「名前=値」と書いた文を受ける形が要る。"},
+   "input": {"values":{"type":"string","required":false,"from":["入力欄「入れる値」"]},"id":{"type":"string","required":true,"from":["{$props.id}"]}},
+   "confirm": false,
+   "output": {"body":{"type":"string","text":"文字","required":true},"subject":{"type":["string","null"],"text":"文字 (空あり)","required":true}},
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "Template not found": "このひな形は、もうありません。一覧から選び直してください。"
+   },
+   "parts": ["pattern-test"]
+  },
+  {
+   "op": "patterns.test-send",
+   "level": "human",
+   "about": "値を入れて、本物の送り先へ 1 通送る",
+   "route": "POST /api/templates/:id/test-send",
+   "planned": {"route":"POST /api/templates/:id/test-send","why":"口はあるが、値を名前の決まらない組で受ける。1 行に 1 つ「名前=値」と書いた文を受ける形が要る。"},
+   "input": {"values":{"type":"string","required":false,"from":["入力欄「入れる値」"]},"id":{"type":"string","required":true,"from":["{$props.id}"]}},
+   "confirm": true,
+   "output": {
+    "error": {"type":"string","text":"文字","required":false},
+    "httpStatus": {"type":"integer","text":"整数","required":false},
+    "rendered.body": {"type":"string","text":"文字","required":true},
+    "rendered.subject": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "success": {"type":"boolean","text":"真偽","required":true}
+   },
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "Template not found": "このひな形は、もうありません。一覧から選び直してください。",
+    "Pattern has no specific channel; cannot test-send": "送る先が決まっていません。先に送る先を選んでください。"
+   },
+   "parts": ["pattern-test"]
+  }
+ ],
+ "links": ["#destination","#patterns"]
+}

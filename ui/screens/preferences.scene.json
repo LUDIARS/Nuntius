@@ -1,0 +1,9 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "scene",
+  "name": "preferences",
+  "title": "受け取り方",
+  "about": "利用者ごとに、どの送り方で知らせるかを決めます。",
+  "needs": [{ "part": "preference-find", "why": "直す人を、番号で選びます。" }],
+  "body": [{ "type": "part", "part": "me-bar" }, { "type": "part", "part": "preference-find", "on": { "find": { "go": "preference", "with": { "userId": "{$event.userId}" } } } }]
+}

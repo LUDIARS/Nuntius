@@ -1,0 +1,12 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "preference-find",
+  "title": "設定を見る人を選ぶ所",
+  "emits": { "find": ["userId"] },
+  "state": { "userId": "" },
+  "body": [
+    { "type": "filter", "state": "userId", "label": "利用者の番号 (Cernere の番号)", "as": "text" },
+    { "type": "link", "when": { "path": "$state.userId", "empty": false }, "label": "この人の設定を見る", "emit": { "event": "find", "with": { "userId": "{$state.userId}" } } }
+  ]
+}

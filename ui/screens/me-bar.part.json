@@ -1,0 +1,17 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "me-bar",
+  "title": "ログインしている人と、ログアウト",
+  "reads": { "me": { "op": "me.get" } },
+  "body": [
+    { "type": "text", "when": { "path": "$reads.me.role", "not": "admin" }, "value": "管理者でないので、ここの中身は読めません。", "tone": "warn" },
+    {
+      "type": "row",
+      "body": [
+        { "type": "text", "value": "{$reads.me.name??$reads.me.email}", "tone": "soft" },
+        { "type": "action", "label": "ログアウト", "op": "session.end", "done": "ログアウトしました。" }
+      ]
+    }
+  ]
+}

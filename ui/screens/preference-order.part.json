@@ -1,0 +1,98 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "preference-order",
+  "title": "通知を試す順番",
+  "own": true,
+  "props": { "userId": { "type": "text" } },
+  "reads": { "found": { "op": "preferences.order", "input": { "userId": "{$props.userId}" } } },
+  "words": {
+    "channel": {
+      "slack": "Slack",
+      "discord": "Discord (Webhook)",
+      "discord_bot": "Discord (BOT)",
+      "line": "LINE",
+      "webhook": "Webhook",
+      "email": "メール",
+      "sms": "SMS",
+      "alexa": "Alexa",
+      "voice": "電話の音声",
+      "web": "サービスの中のお知らせ",
+      "webpush": "ブラウザの通知"
+    }
+  },
+  "body": [
+    {
+      "type": "section",
+      "title": "試す順番",
+      "body": [
+        { "type": "text", "value": "上から順に試し、宛先のある最初の物で送ります。1 つも選んでいない時は、ブラウザの通知、LINE、サービスの中のお知らせの順に試します。", "tone": "soft" },
+        {
+          "type": "list",
+          "from": "$reads.found.items",
+          "key": "channel",
+          "where": { "path": "used", "is": true },
+          "empty": "まだ選んでいません。",
+          "title": "{channel|words:channel}",
+          "body": [
+            {
+              "type": "row",
+              "body": [
+                {
+                  "type": "action",
+                  "when": { "path": "first", "is": false },
+                  "label": "先にする",
+                  "op": "preferences.move-channel",
+                  "input": { "userId": "{$props.userId}", "channel": "{channel}", "to": "up" },
+                  "confirm": "{$props.userId} さんへの通知で、{channel|words:channel} を 1 つ先に試します。",
+                  "done": "動かしました。"
+                },
+                {
+                  "type": "action",
+                  "when": { "path": "last", "is": false },
+                  "label": "後にする",
+                  "op": "preferences.move-channel",
+                  "input": { "userId": "{$props.userId}", "channel": "{channel}", "to": "down" },
+                  "confirm": "{$props.userId} さんへの通知で、{channel|words:channel} を 1 つ後に試します。",
+                  "done": "動かしました。"
+                },
+                {
+                  "type": "action",
+                  "label": "外す",
+                  "op": "preferences.set-channel",
+                  "input": { "userId": "{$props.userId}", "channel": "{channel}", "used": false },
+                  "confirm": "{$props.userId} さんへの通知で、{channel|words:channel} を試さないようにします。",
+                  "done": "外しました。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "fold",
+          "title": "ほかの送り方を足す",
+          "body": [
+            {
+              "type": "list",
+              "from": "$reads.found.items",
+              "key": "channel",
+              "where": { "path": "used", "is": false },
+              "empty": "全部使っています。",
+              "title": "{channel|words:channel}",
+              "body": [
+                {
+                  "type": "action",
+                  "label": "最後に足す",
+                  "op": "preferences.set-channel",
+                  "input": { "userId": "{$props.userId}", "channel": "{channel}", "used": true },
+                  "confirm": "{$props.userId} さんへの通知で、{channel|words:channel} も試すようにします。",
+                  "done": "足しました。"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

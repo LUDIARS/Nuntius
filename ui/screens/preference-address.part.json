@@ -1,0 +1,43 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "preference-address",
+  "title": "1 人の宛先を直す所",
+  "own": true,
+  "props": { "userId": { "type": "text" } },
+  "reads": { "found": { "op": "preferences.get", "input": { "userId": "{$props.userId}" } } },
+  "body": [
+    {
+      "type": "section",
+      "title": "宛先",
+      "body": [
+        { "type": "text", "when": { "path": "$reads.found.preferences.id", "empty": true }, "value": "この人の設定は、まだありません。残すと作られます。", "tone": "soft" },
+        {
+          "type": "form",
+          "fields": [
+            { "name": "lineUserId", "label": "LINE の利用者の番号", "input": "text", "value": "{$reads.found.preferences.lineUserId}", "blank": "" },
+            {
+              "name": "lineCredentialName",
+              "label": "LINE で使う鍵の名前",
+              "input": "text",
+              "value": "{$reads.found.preferences.lineCredentialName}",
+              "blank": "default",
+              "hint": "空なら default を使います。"
+            },
+            { "name": "slackUserId", "label": "Slack の利用者の番号", "input": "text", "value": "{$reads.found.preferences.slackUserId}", "blank": "" },
+            { "name": "email", "label": "メール", "input": "text", "value": "{$reads.found.preferences.email}", "blank": "" }
+          ],
+          "submit": {
+            "label": "宛先を残す",
+            "op": "preferences.save",
+            "input": { "userId": "{$props.userId}" },
+            "look": "main",
+            "confirm": "{$props.userId} さんへの通知が、これから次の宛先へ届きます。本人の物か確かめましたか。\nLINE {$input.lineUserId|or:なし}、Slack {$input.slackUserId|or:なし}、メール {$input.email|or:なし}",
+            "done": "残しました。"
+          }
+        },
+        { "type": "text", "value": "ブラウザの通知は、本人がブラウザで受け取りを許した時に登録されます。ここでは変えられません。", "tone": "soft" }
+      ]
+    }
+  ]
+}

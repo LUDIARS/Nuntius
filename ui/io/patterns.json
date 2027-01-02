@@ -1,0 +1,65 @@
+{
+ "format": "nuntius-ui-io/1",
+ "scene": "patterns",
+ "title": "通知のひな形",
+ "address": "#patterns",
+ "menu": true,
+ "own": false,
+ "state": {},
+ "needs": [{"part":"pattern-list","why":"直すひな形と、送る先が決まっていないひな形を見つけます。"}],
+ "parts": ["me-bar","pattern-list"],
+ "reads": [
+  {
+   "op": "me.get",
+   "level": "read",
+   "about": "ログインしている人",
+   "route": "GET /api/auth/me",
+   "input": {},
+   "output": {"email":{"type":"string","text":"文字","required":true},"name":{"type":"string","text":"文字","required":true},"role":{"type":"string","text":"文字","required":true}},
+   "empty": [],
+   "errors": {"Not authenticated":"ログインしてください。","Invalid or expired token":"ログインが切れました。もう一度ログインしてください。","Internal server error":"サーバの中で失敗しました。少し待ってから、もう一度行ってください。"},
+   "parts": ["me-bar"]
+  },
+  {
+   "op": "patterns.list",
+   "level": "read",
+   "about": "通知の文のひな形の全部",
+   "route": "GET /api/templates",
+   "input": {},
+   "output": {
+    "templates[].channel": {
+     "type": "string",
+     "enum": ["all","slack","discord","discord_bot","line","webhook","email","sms","alexa","voice","web","webpush"],
+     "text": "`all` `slack` `discord` `discord_bot` `line` `webhook` `email` `sms` `alexa` `voice` `web` `webpush`",
+     "required": true
+    },
+    "templates[].description": {"type":["string","null"],"text":"文字 (空あり)","required":true},
+    "templates[].id": {"type":"string","text":"文字","required":true},
+    "templates[].locale": {"type":"string","text":"文字","required":true},
+    "templates[].name": {"type":"string","text":"文字","required":true}
+   },
+   "empty": ["ひな形がまだありません。「ひな形を作る」から足してください。"],
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "Project token required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。"
+   },
+   "parts": ["pattern-list"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "session.end",
+   "level": "write",
+   "about": "ログアウトする",
+   "route": "POST /api/auth/logout",
+   "input": {},
+   "confirm": false,
+   "output": {},
+   "errors": {"Internal server error":"サーバの中で失敗しました。少し待ってから、もう一度行ってください。"},
+   "parts": ["me-bar"]
+  }
+ ],
+ "links": ["#pattern","#pattern-new"]
+}

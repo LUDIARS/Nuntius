@@ -1,0 +1,136 @@
+{
+ "format": "nuntius-ui-io/1",
+ "scene": "preference",
+ "title": "1 人の受け取り方",
+ "address": "#preference",
+ "menu": false,
+ "own": true,
+ "state": {"userId":""},
+ "needs": [{"part":"preference-order","why":"この人に、どの順で知らせを試すかを決めます。"},{"part":"preference-address","why":"知らせが、本人の宛先へ届くようにします。"}],
+ "parts": ["preference-address","preference-order"],
+ "reads": [
+  {
+   "op": "preferences.order",
+   "level": "read",
+   "about": "1 人に通知を試す順番",
+   "route": "GET /api/notify/preferences/order",
+   "planned": {"route":"GET /api/notify/preferences/order","why":"今の口は、順番を名前だけの並びで返す。1 件ずつの操作を置くには、番号の代わりになる欄の付いた並びが要る。使う物を順番どおりに先に、使わない物を後に返す。"},
+   "input": {"userId":{"type":"string","required":true,"from":["{$props.userId}"]}},
+   "output": {
+    "items[].channel": {
+     "type": "string",
+     "enum": ["slack","discord","discord_bot","line","webhook","email","sms","alexa","voice","web","webpush"],
+     "text": "`slack` `discord` `discord_bot` `line` `webhook` `email` `sms` `alexa` `voice` `web` `webpush`",
+     "required": true
+    },
+    "items[].first": {"type":"boolean","text":"真偽","required":true},
+    "items[].last": {"type":"boolean","text":"真偽","required":true},
+    "items[].used": {"type":"boolean","text":"真偽","required":true}
+   },
+   "empty": ["まだ選んでいません。","全部使っています。"],
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "auth required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "userId required": "利用者の番号を入れてください。"
+   },
+   "parts": ["preference-order"]
+  },
+  {
+   "op": "preferences.get",
+   "level": "read",
+   "about": "1 人の、受け取り方の設定",
+   "route": "GET /api/notify/preferences",
+   "input": {"userId":{"type":"string","required":true,"from":["{$props.userId}"]}},
+   "output": {
+    "preferences.email": {"type":["string","null"],"text":"文字 (空あり)","required":false},
+    "preferences.id": {"type":"string","text":"文字","required":false},
+    "preferences.lineCredentialName": {"type":["string","null"],"text":"文字 (空あり)","required":false},
+    "preferences.lineUserId": {"type":["string","null"],"text":"文字 (空あり)","required":false},
+    "preferences.slackUserId": {"type":["string","null"],"text":"文字 (空あり)","required":false}
+   },
+   "empty": [],
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "auth required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "userId required": "利用者の番号を入れてください。"
+   },
+   "note": "設定が無い人も、知らない番号の人も、空の設定で返る。",
+   "parts": ["preference-address"]
+  }
+ ],
+ "acts": [
+  {
+   "op": "preferences.move-channel",
+   "level": "human",
+   "about": "試す順番を 1 つ動かす",
+   "route": "POST /api/notify/preferences/order/:channel/move",
+   "planned": {"route":"POST /api/notify/preferences/order/:channel/move","why":"同上。"},
+   "input": {
+    "userId": {"type":"string","required":true,"from":["{$props.userId}"]},
+    "channel": {"type":"string","enum":["slack","discord","discord_bot","line","webhook","email","sms","alexa","voice","web","webpush"],"required":true,"from":["{channel}"]},
+    "to": {"type":"string","enum":["up","down"],"required":true,"from":["up","down"]}
+   },
+   "confirm": true,
+   "output": {},
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "auth required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "userId required": "利用者の番号を入れてください。"
+   },
+   "parts": ["preference-order"]
+  },
+  {
+   "op": "preferences.set-channel",
+   "level": "human",
+   "about": "試す送り方に足すか、外す。足した物は最後になる",
+   "route": "PUT /api/notify/preferences/order/:channel",
+   "planned": {"route":"PUT /api/notify/preferences/order/:channel","why":"今の口は、並びの全部を受ける。1 つだけを変える形が無い。"},
+   "input": {
+    "userId": {"type":"string","required":true,"from":["{$props.userId}"]},
+    "channel": {"type":"string","enum":["slack","discord","discord_bot","line","webhook","email","sms","alexa","voice","web","webpush"],"required":true,"from":["{channel}"]},
+    "used": {"type":"boolean","required":true,"from":["false","true"]}
+   },
+   "confirm": true,
+   "output": {},
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "auth required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "userId required": "利用者の番号を入れてください。"
+   },
+   "parts": ["preference-order"]
+  },
+  {
+   "op": "preferences.save",
+   "level": "human",
+   "about": "1 人の宛先を直す。この人への通知が、ここへ届く",
+   "route": "PUT /api/notify/preferences",
+   "input": {
+    "lineUserId": {"type":"string","required":false,"from":["入力欄「LINE の利用者の番号」"]},
+    "lineCredentialName": {"type":"string","required":false,"from":["入力欄「LINE で使う鍵の名前」"]},
+    "slackUserId": {"type":"string","required":false,"from":["入力欄「Slack の利用者の番号」"]},
+    "email": {"type":"string","required":false,"from":["入力欄「メール」"]},
+    "userId": {"type":"string","required":true,"from":["{$props.userId}"]}
+   },
+   "confirm": true,
+   "output": {},
+   "errors": {
+    "Missing credentials": "ログインしてください。",
+    "Invalid or expired session": "ログインが切れました。もう一度ログインしてください。",
+    "Internal server error": "サーバの中で失敗しました。少し待ってから、もう一度行ってください。",
+    "auth required": "管理者だけが使えます。管理者なのに出る時は、サーバの設定に、受け持つプロジェクトが入っていません。",
+    "userId required": "利用者の番号を入れてください。"
+   },
+   "note": "null を送ると、前の値が残る。消す時は、空の文字を送る。",
+   "parts": ["preference-address"]
+  }
+ ],
+ "links": ["#preferences"]
+}

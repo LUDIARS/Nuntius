@@ -1,0 +1,38 @@
+{
+  "credentials.set-enabled": {
+    "level": "human",
+    "about": "鍵を、送信に使うか止めるかを切り替える",
+    "input": { "channel": "=slack|discord|discord_bot|line|webhook|email|sms|alexa|voice|web|webpush", "name": "text", "enabled": "flag" },
+    "output": { "ok": "flag" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "project context required", "not found"],
+    "route": "PUT /api/credentials/:channel/:name/enabled",
+    "why": "今の口は、鍵の値も一緒に送らないと切り替えられない。"
+  },
+  "preferences.order": {
+    "level": "read",
+    "about": "1 人に通知を試す順番",
+    "input": { "userId": "text" },
+    "output": { "items": [{ "channel": "=slack|discord|discord_bot|line|webhook|email|sms|alexa|voice|web|webpush", "used": "flag", "first": "flag", "last": "flag" }] },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "auth required", "userId required"],
+    "route": "GET /api/notify/preferences/order",
+    "why": "今の口は、順番を名前だけの並びで返す。1 件ずつの操作を置くには、番号の代わりになる欄の付いた並びが要る。使う物を順番どおりに先に、使わない物を後に返す。"
+  },
+  "preferences.set-channel": {
+    "level": "human",
+    "about": "試す送り方に足すか、外す。足した物は最後になる",
+    "input": { "userId": "text", "channel": "=slack|discord|discord_bot|line|webhook|email|sms|alexa|voice|web|webpush", "used": "flag" },
+    "output": { "id": "text" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "auth required", "userId required"],
+    "route": "PUT /api/notify/preferences/order/:channel",
+    "why": "今の口は、並びの全部を受ける。1 つだけを変える形が無い。"
+  },
+  "preferences.move-channel": {
+    "level": "human",
+    "about": "試す順番を 1 つ動かす",
+    "input": { "userId": "text", "channel": "=slack|discord|discord_bot|line|webhook|email|sms|alexa|voice|web|webpush", "to": "=up|down" },
+    "output": { "id": "text" },
+    "errors": ["Missing credentials", "Invalid or expired session", "Internal server error", "auth required", "userId required"],
+    "route": "POST /api/notify/preferences/order/:channel/move",
+    "why": "同上。"
+  }
+}

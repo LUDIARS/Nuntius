@@ -1,0 +1,18 @@
+{
+  "me.get": {
+    "level": "read",
+    "about": "ログインしている人",
+    "output": { "id": "text", "name": "text", "email": "text", "role": "text" },
+    "errors": ["Not authenticated", "Invalid or expired token", "Internal server error"],
+    "route": "GET /api/auth/me",
+    "at": "src/auth/routes.ts"
+  },
+  "session.end": {
+    "level": "write",
+    "about": "ログアウトする",
+    "output": { "ok": "flag" },
+    "errors": ["Internal server error"],
+    "route": "POST /api/auth/logout",
+    "at": "src/auth/routes.ts"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "format": "ludiars-ui/1",
+  "kind": "part",
+  "name": "pattern-create",
+  "title": "ひな形を作る所",
+  "emits": { "made": ["id"] },
+  "body": [
+    {
+      "type": "form",
+      "fields": [
+        { "name": "name", "label": "ひな形の名前", "input": "text", "required": true },
+        { "name": "description", "label": "説明 (ここだけで見えます)", "input": "text", "blank": "" },
+        {
+          "name": "locale",
+          "label": "言葉",
+          "input": "select",
+          "required": true,
+          "value": "ja",
+          "options": [{ "value": "ja", "label": "日本語" }, { "value": "en", "label": "英語" }, { "value": "zh", "label": "中国語" }]
+        },
+        { "name": "subject", "label": "件名", "input": "text", "blank": "", "hint": "メールなどで使います。" },
+        { "name": "body", "label": "本文", "input": "textarea", "required": true, "hint": "差し替える所は、名前 (英数字と _) を、波かっこ 2 つずつで囲みます。" }
+      ],
+      "submit": { "label": "作って、送る先を決める", "op": "patterns.create", "look": "main", "done": "作りました。", "emit": { "event": "made", "with": { "id": "{$result.id}" } } }
+    }
+  ]
+}
